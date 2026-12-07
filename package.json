@@ -1,0 +1,64 @@
+{
+  "name": "dsh-photo-organizer",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "One-sentence photo library cleanup for DeepSeek Harness: sort a folder into category folders using a local VLM, EXIF, pixel fingerprints and face clustering — near-zero token cost, fully undoable.",
+  "exports": {
+    ".": "./index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "locale",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "icon": "./icon.svg",
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=18",
+    "dsh": ">=0.2.2-rc.5"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "photo",
+    "photos",
+    "organizer",
+    "sorter",
+    "library",
+    "dedupe",
+    "duplicate",
+    "vlm",
+    "ollama",
+    "exif",
+    "faces",
+    "insightface",
+    "local-first",
+    "zero-token"
+  ],
+  "author": "ZHENG RUI",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/XQXZ1028/dsh-photo-organizer.git"
+  },
+  "homepage": "https://github.com/XQXZ1028/dsh-photo-organizer#readme",
+  "bugs": {
+    "url": "https://github.com/XQXZ1028/dsh-photo-organizer/issues"
+  }
+}

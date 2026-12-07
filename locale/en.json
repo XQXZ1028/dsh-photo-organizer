@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Photo Organizer",
+    "description": "Name a photo folder and it sorts itself: a local VLM labels people, scenery, food, animals, buildings, documents, events and objects, pixel fingerprints collapse duplicates, face clustering groups each person, all on-device, with one-call undo."
+  }
+}

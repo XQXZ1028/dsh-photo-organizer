@@ -1,0 +1,10 @@
+- insert:
+    - id: photo-organizer
+      name: 'dsh-plugin-photo-organizer'
+      config:
+        language: zh
+        vlm: auto
+        concurrency: 6
+        nearDistance: 6
+        ollamaUrl: 'http://127.0.0.1:11434'
+        ffmpeg: auto

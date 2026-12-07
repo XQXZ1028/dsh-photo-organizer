@@ -1,0 +1,38 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pack
+        run: |
+          npm pack
+          # keep the asset name version-free so releases/latest/download/ never 404s
+          mv dsh-photo-organizer-*.tgz dsh-photo-organizer.tgz
+      - name: Smoke the tarball
+        run: |
+          mkdir -p /tmp/smoke && tar -xzf dsh-photo-organizer.tgz -C /tmp/smoke
+          node --check /tmp/smoke/package/index.js
+          node -e "const m=require('/tmp/smoke/package/package.json');if(!m.dsh?.bundle?.patch)throw new Error('missing dsh.bundle');console.log(m.name,m.version,'ok')"
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dsh-photo-organizer.tgz
+          generate_release_notes: true
+          body: |
+            Install without npm:
+
+            ```
+            dsh plugin add ${{ github.server_url }}/${{ github.repository }}/releases/latest/download/dsh-photo-organizer.tgz
+            ```

@@ -19,6 +19,12 @@
 dsh plugin --profile <你的profile> add dsh-photo-organizer
 ```
 
+没有 npm 账号、或 registry 连不上？直接从 GitHub Release 装预构建包——同一个包，不构建、不弹 `allowBuilds` 授权：
+
+```bash
+dsh plugin --profile <你的profile> add https://github.com/XQXZ1028/dsh-photo-organizer/releases/latest/download/dsh-photo-organizer.tgz
+```
+
 或在 DSH 里让助手装本地目录：`plugin_manager install_bundle target:"<插件目录>"`。装完即刻出现 `photo_organize` 工具，无需重启。
 
 ## 先看，再动

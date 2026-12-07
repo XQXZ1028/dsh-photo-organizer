@@ -1,78 +1,95 @@
 # 发布清单 / Publishing checklist
 
-目标仓库：`https://github.com/XQXZ1028/dsh-photo-organizer`，包名 `dsh-photo-organizer@1.0.0`。
-下面 6 步，前三步必须按顺序，后面可并行。
+仓库：`https://github.com/XQXZ1028/dsh-photo-organizer`　包名：`dsh-photo-organizer@1.0.0`
 
-## 1. 推送仓库
+**npm 不是必需的。** 收录与安装都不依赖 npm：不发 npm 只少一个下载量数字。当前走 **GitHub Release 预构建 tarball** 路线，用户装的是成品包，不需要构建授权、不需要 npm 账号。
+
+---
+
+## A. 发版（每次改代码后做一次）
 
 ```powershell
 cd D:\Programs\DSH\photo-organizer
-git remote add origin https://github.com/XQXZ1028/dsh-photo-organizer.git   # 已配置则跳过
-git push -u origin main
+$v = (Get-Content package.json -Raw | ConvertFrom-Json).version   # 记得先改版本号
+git add -A
+git commit -m "release v$v"
+git push                # 若远端比你新：git fetch origin; git reset --mixed origin/main; git add -A; git commit
+git tag "v$v"
+git push --tags
 ```
 
-仓库名必须叫 `dsh-photo-organizer`（与包名一致）。**创建满 1 天**才能被收录，CI 会自动检查。
-
-## 2. 发布 npm
+推 tag 后 `.github/workflows/release.yml` 自动 `npm pack`、把资产改名成 **`dsh-photo-organizer.tgz`**（不带版本号）、挂到 Release 上。等 Actions 跑完（约 1 分钟）检查：
 
 ```powershell
-npm login
-npm publish --dry-run    # 先看 19 个文件清单
-npm publish
+curl.exe -sIL -o NUL -w "%{http_code}`n" https://github.com/XQXZ1028/dsh-photo-organizer/releases/latest/download/dsh-photo-organizer.tgz
 ```
 
-发完不要相信 `+ dsh-photo-organizer@1.0.0` 这行输出，新包名经常要等几分钟才真的可装：
+要 `200` 或 `302`。**资产名必须保持不带版本号**，`latest/download/` 只解析 `latest`、文件名照字面取——带版本号资产名的链接会在你下次发版时静默 404。
+
+没等 Actions、想手工发也行：GitHub 仓库页 → Releases → Draft a new release → tag `v1.0.0` → 把本地 `dist\dsh-photo-organizer.tgz` 拖上去。
+
+## B. 手工出一份 tarball（离线 / 想先验）
 
 ```powershell
-curl https://registry.npmjs.org/dsh-photo-organizer | Select-String 'dist-tags' -Context 0,3
+cd D:\Programs\DSH\photo-organizer
+Remove-Item *.tgz -ErrorAction SilentlyContinue
+npm pack                                  # 产出 dsh-photo-organizer-1.0.0.tgz
+New-Item -ItemType Directory -Force dist | Out-Null
+Move-Item dsh-photo-organizer-*.tgz dist\dsh-photo-organizer.tgz -Force
+tar -tzf dist\dsh-photo-organizer.tgz | Select-Object -First 3   # 应看到 package/…
 ```
 
-要求 `latest` 等于 `1.0.0`，且 `dist.tarball` 能下载。国内走 npmmirror 的话，若它仍报 `0.0.0-stage`，等几分钟或让它重抓：
-`curl -X PUT https://registry.npmmirror.com/dsh-photo-organizer/sync`
-
-## 3. 干净 profile 验装（模拟陌生用户）
+自测安装（已实测通过，297 ms，无 `allowBuilds` 提示）：
 
 ```powershell
-dsh plugin --profile verify add dsh-photo-organizer
-dsh --profile verify
+dsh plugin --profile tgztest add "D:\Programs\DSH\photo-organizer\dist\dsh-photo-organizer.tgz"
+dsh --profile tgztest        # 看到 photo_organize 工具即成功
+Remove-Item C:\Users\ABC\.dsh\profiles\tgztest -Recurse -Force
 ```
 
-进去对任意目录说一句「整理 D:\某目录，先预览」——能看到 `photo_organize` 工具出现即可。验完删掉这个 profile。这一步能抓出只有别人机器上才会犯的错（没有 ffmpeg 的机器应降级而不是报错）。
-
-## 4. 给仓库打 topic
-
-GitHub 仓库页 → About 齿轮 → Topics 填 `dsh-plugin`（也可加 `dsh`、`photo-organizer`）。CI 会查这个。
-
-## 5. 提 PR 收录
+## C. 收录 PR（仓库满 1 天才能过 CI）
 
 ```powershell
 git clone https://github.com/awesome-dsh-plugin/awesome-dsh-plugin
 cd awesome-dsh-plugin
 cp ../photo-organizer/publish/XQXZ1028__dsh-photo-organizer.yml data/plugins/XQXZ1028__dsh-photo-organizer.yml
 npm ci
-node scripts/generate-readme.mjs   # 本地跑一遍 CI 的校验，出错会非零退出
+node scripts/generate-readme.mjs   # 本地跑一遍 CI 的同一套校验
 git checkout -b add-dsh-photo-organizer
 git add data/plugins
 git commit -m "Add dsh-photo-organizer"
 git push
 ```
 
-PR 正文一句话即可：
+PR 正文：
 
-> Adds `dsh-photo-organizer` under Vision & Multimodal. One tool (`photo_organize`) that sorts a photo folder into category subfolders; classification runs through a locally installed VLM (ollama or any OpenAI-compatible endpoint), duplicates are split into exact (`重复/`) and perceptual (`重复/相似/`), and every run writes an undo manifest. Installs with `dsh plugin add dsh-photo-organizer`; npm package published as 1.0.0.
+> Adds `dsh-photo-organizer` under Vision & Multimodal. One tool (`photo_organize`) that sorts a photo folder into category subfolders; classification runs through a locally installed VLM (ollama or any OpenAI-compatible endpoint), duplicates are split into exact (`重复/`) and perceptual (`重复/相似/`), and every run writes an undo manifest. Ships a prebuilt tarball in Releases (no npm, no build step); installed with `dsh plugin add <tarball url>`.
+
+另外两件小事：仓库 About → Topics 填 `dsh-plugin`；`.gitignore` 之前用网页上传时漏掉了，本次提交补上。
+
+## D. 以后要是还想发 npm（可跳过）
+
+1. 先把 registry 换回来——本机现在是 `registry.npmmirror.com`，那是**只读镜像**，发不上去也注册不了：
+   ```powershell
+   npm config set registry https://registry.npmjs.org/
+   ```
+2. 注册被拦（"检测到网络环境不对"）是 npm 对机房 IP / 代理 IP 的风控，不是你的问题：关掉代理、用手机热点注册，或换个住宅宽带；注册成功后再 `npm publish` 就不受这些限制。
+3. 发完别信 `+ dsh-photo-organizer@1.0.0` 那行，验 `dist-tags.latest` 与 `dist.tarball` 真能下载；国内镜像若是 `0.0.0-stage` 占位，`curl -X PUT https://registry.npmmirror.com/dsh-photo-organizer/sync`。
+4. 条目里**不用**加 npm 字段，registry 映射自动采集；手写 `npm:` 会被校验拒绝。唯一要求是已发布包的 `repository` 指回本仓库（已经是了）。
 
 ## 收录规则里会被核对的点（已按此写过）
 
-- **描述必须属实**：只说功能，不写"最快/最强"。条目里写的「一个工具」「480px 缩略图」「sha256 与 dHash 两层」都能在代码里指出来——`index.js` 只注册 `photo_organize` 一个工具，`lib/media.js:102` 是 480px 盒式缩放，`lib/dup.js` 是 sha256 + dHash 双通道。
-- **category 用 `vision`**（Vision & Multimodal）；分类选偏了维护者会自己改，不会打回。
-- **文件名 = `url` 推出的 slug**：`<owner>__dsh-photo-organizer.yml`，写错直接红叉。
-- **description.en 单行、以句号结尾**；中文以句号结尾。
+- **描述必须属实**：只说功能。条目里的「一个工具」「480px 缩略图」「sha256 与 dHash 两层」都能指到代码——`index.js` 只注册 `photo_organize` 一个工具，`lib/media.js:102` 是 480px 盒式缩放，`lib/dup.js` 是 sha256 + dHash 双通道。
+- **category 用 `vision`**；选偏了维护者会自己改，不打回。
+- **文件名 = `url` 推出的 slug**：`XQXZ1028__dsh-photo-organizer.yml`。
+- **description.en 单行、句号结尾**；含 `: ` 必须加引号（当前已加）。
+- **`tarball:` 必须是 GitHub Release 托管的 `https` `.tgz`**——现在是 `releases/latest/download/dsh-photo-organizer.tgz`。
 - **不要手改两个 README**，它们由 `data/plugins/*.yml` 生成。
-- **图标**：可选，且必须 GitHub 图床上的**位图**（png/jpg/webp），`icon.svg` 不被接受——想把那张 64×64 的 SVG 用上，先导出成 `assets/icon-180.png` 推上去，再在条目里加 `icon:` 行。
-- **截图**：可选，在仓库里放 `screenshots.json`（`["assets/shot-1.png"]`），市场自动展示；不写会从 README 抽图。
+- **图标**可选，必须是 GitHub 图床上的**位图**（png/jpg/webp），`icon.svg` 不收；要用就先导出 `assets/icon-180.png` 再在条目里加 `icon:`。
+- **截图**可选：在仓库根放 `screenshots.json` 列出 1–8 张图路径。
 
 ## 已知的、可以不做的
 
-- `engines.dsh` 已写 `>=0.2.2-rc.5`：低于它会被判不兼容（本项目只用了 0.2.x 的稳定 API，没有更早版本的兼容层）。
-- 没写 `peerDependencies`：本插件不 import 任何 `@deepseek-ai/*` 包，只用 `ctx` 注入的服务，所以不需要（也就没有预发布版本号落进 peer range 的坑）。
-- 没提供 `tarball:`：npm 包已发布时不需要；万一以后不发 npm，再按规则加 GitHub Release 附件。
+- `engines.dsh >=0.2.2-rc.5`：低于它判不兼容。
+- 没写 `peerDependencies`：本插件不 import 任何 `@deepseek-ai/*`，只用 `ctx` 服务。
+- 没发 npm：条目照常工作，只是没有下载量数字。

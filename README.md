@@ -20,14 +20,12 @@ it : ✅ sorted D:\Photos\2024-trip · 1284 files · 96.4s · ollama:qwen3-vl:4b
 ## Install
 
 ```bash
-dsh plugin --profile <your-profile> add dsh-photo-organizer
-```
-
-No npm account, or the registry is unreachable? Install the prebuilt tarball from the GitHub release — same package, no build step, no `allowBuilds` prompt:
-
-```bash
 dsh plugin --profile <your-profile> add https://github.com/XQXZ1028/dsh-photo-organizer/releases/latest/download/dsh-photo-organizer.tgz
 ```
+
+That is the prebuilt tarball from the GitHub release — same package as the source tree, no
+build step, no `allowBuilds` prompt. (Once the package is on npm,
+`dsh plugin --profile <your-profile> add dsh-photo-organizer` works too.)
 
 Or have the assistant install a local checkout: `plugin_manager install_bundle target:"<dir>"`.
 The `photo_organize` tool shows up immediately, no restart.

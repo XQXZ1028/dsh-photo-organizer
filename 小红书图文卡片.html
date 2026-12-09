@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>小红书图文卡片 · DSH 照片整理插件</title>
+<style>
+  :root {
+    --paper: #F6F2EA;
+    --paper-2: #EDE7DC;
+    --ink: #202521;
+    --muted: #6B7069;
+    --accent: #B4553A;
+    --accent-2: #2F6B60;
+    --line: rgba(32,37,33,.14);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #D8D4CC; }
+  body { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans GB", sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .card {
+    position: relative; width: 1080px; height: 1440px; margin: 0 auto 48px;
+    background: var(--paper); overflow: hidden; padding: 96px 92px;
+    display: flex; flex-direction: column;
+  }
+  .card::after {
+    content: ""; position: absolute; inset: 24px; border: 1px solid var(--line); pointer-events: none;
+  }
+  .kicker { font-size: 27px; letter-spacing: .22em; color: var(--accent); font-weight: 700; margin-bottom: 54px; }
+  .kicker .dot { display: inline-block; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; margin-right: 14px; vertical-align: middle; }
+  h1 { font-size: 92px; line-height: 1.28; letter-spacing: -.02em; margin: 0; font-weight: 800; }
+  h2 { font-size: 68px; line-height: 1.32; margin: 0 0 40px; font-weight: 800; letter-spacing: -.01em; }
+  .sub { font-size: 34px; line-height: 1.65; color: var(--muted); margin-top: 44px; }
+  .lead { font-size: 38px; line-height: 1.75; color: #454A44; }
+  .accent { color: var(--accent); }
+  .teal { color: var(--accent-2); }
+  .spacer { flex: 1; }
+  .footer { display: flex; justify-content: space-between; align-items: baseline; font-size: 22px; color: var(--muted); letter-spacing: .06em; border-top: 1px solid var(--line); padding-top: 26px; }
+  .footer b { color: var(--ink); font-weight: 700; }
+
+  .tag { display: inline-block; border: 1px solid var(--accent); color: var(--accent); font-size: 26px; padding: 12px 26px; border-radius: 999px; margin: 0 14px 16px 0; }
+  .tag.green { border-color: var(--accent-2); color: var(--accent-2); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 16px; }
+  .tile { border: 1px solid var(--line); background: rgba(255,255,255,.35); padding: 32px 34px; min-height: 178px; }
+  .tile .n { font-size: 44px; font-weight: 800; color: var(--accent); line-height: 1; }
+  .tile .t { font-size: 36px; font-weight: 700; margin-top: 18px; }
+  .tile .d { font-size: 25px; color: var(--muted); line-height: 1.55; margin-top: 14px; }
+  .list { display: flex; flex-direction: column; gap: 30px; margin-top: 10px; }
+  .row { display: flex; gap: 26px; align-items: flex-start; }
+  .mark { flex: 0 0 48px; height: 48px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 26px; display: flex; align-items: center; justify-content: center; font-weight: 700; margin-top: 4px; }
+  .mark.o { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
+  .row .rt { font-size: 40px; font-weight: 700; line-height: 1.45; }
+  .row .rd { font-size: 27px; color: var(--muted); line-height: 1.6; margin-top: 8px; }
+  .steps { counter-reset: s; display: flex; flex-direction: column; gap: 34px; margin-top: 20px; }
+  .step { display: flex; gap: 28px; align-items: flex-start; }
+  .step .num { counter-increment: s; flex: 0 0 72px; height: 72px; background: var(--accent); color: #fff; font-size: 36px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+  .step .num::before { content: counter(s); }
+  .step .st { font-size: 42px; font-weight: 700; line-height: 1.35; }
+  .step .sd { font-size: 27px; color: var(--muted); margin-top: 10px; line-height: 1.6; }
+  .quote { border-left: 6px solid var(--accent); padding: 8px 0 8px 30px; font-size: 34px; line-height: 1.7; color: #3E443D; margin-top: 28px; }
+  .note { font-size: 25px; color: var(--muted); line-height: 1.7; margin-top: 32px; }
+  .big { font-size: 118px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; }
+  .coverbar { position: absolute; left: 0; top: 0; width: 100%; height: 18px; background: var(--accent); }
+  .folder { font-family: "SFMono-Regular", Consolas, "Microsoft YaHei", monospace; font-size: 27px; line-height: 1.9; color: #454A44; background: rgba(255,255,255,.45); padding: 30px 34px; border: 1px solid var(--line); margin-top: 26px; }
+  .card.c3 { padding: 80px 92px; }
+  .card.c3 .kicker { margin-bottom: 36px; }
+  .card.c3 h2 { font-size: 60px; margin-bottom: 28px; }
+  .card.c3 .grid { gap: 14px; }
+  .card.c3 .tile { min-height: 140px; padding: 22px 28px; }
+  .card.c3 .tile .n { font-size: 34px; }
+  .card.c3 .tile .t { font-size: 31px; margin-top: 12px; }
+  .card.c3 .tile .d { font-size: 22px; margin-top: 8px; }
+  .card.c3 .note { margin-top: 20px; font-size: 23px; }
+</style>
+</head>
+<body>
+
+<!-- 01 封面 -->
+<section class="card">
+  <div class="coverbar"></div>
+  <div class="kicker"><span class="dot"></span>DSH 照片整理插件</div>
+  <h1>照片堆成山？<br>我说一句话，<br><span class="accent">它自己分好了</span></h1>
+  <div class="sub">自己写的小插件 · 在本机认图 · 不用上传照片<br>面向完全不懂技术的人：会说话就会用。</div>
+  <div class="spacer"></div>
+  <div class="footer"><span>小红书图文 · <b>01 / 08</b></span><span>本地整理 · 可预览 · 可撤回</span></div>
+</section>
+
+<!-- 02 痛点 -->
+<section class="card">
+  <div class="kicker"><span class="dot"></span>先说说为什么要做</div>
+  <h2>不是不想整理，<br>是一想到要<br><span class="accent">一张张拖</span>就放弃。</h2>
+  <div class="list">
+    <div class="row"><div class="mark">1</div><div><div class="rt">照片存了几万张</div><div class="rd">旅行、娃、爸妈的老照片，全都混在一起。</div></div></div>
+    <div class="row"><div class="mark">2</div><div><div class="rt">想找的那张永远找不到</div><div class="rd">翻十分钟，最后还是放弃。</div></div></div>
+    <div class="row"><div class="mark o">✓</div><div><div class="rt">所以：说一句话，它来干</div><div class="rd">而且照片不用离开这台电脑。</div></div></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="footer"><span>小红书图文 · <b>02 / 08</b></span><span>痛点共鸣</span></div>
+</section>
+
+<!-- 03 分类 -->
+<section class="card c3" id="p3">
+  <div class="kicker"><span class="dot"></span>功能特点 · 01</div>
+  <h2>一句话，<br>自动分成 <span class="accent">9 类</span></h2>
+  <div class="grid">
+    <div class="tile"><div class="n">01</div><div class="t">人物</div><div class="d">清晰的人像、自拍</div></div>
+    <div class="tile"><div class="n">02</div><div class="t">风景</div><div class="d">山水、天空、旅行照</div></div>
+    <div class="tile"><div class="n">03</div><div class="t">美食</div><div class="d">饭菜、饮品、餐桌</div></div>
+    <div class="tile"><div class="n">04</div><div class="t">动物</div><div class="d">猫狗鸟虫</div></div>
+    <div class="tile"><div class="n">05</div><div class="t">建筑</div><div class="d">街景、室内外</div></div>
+    <div class="tile"><div class="n">06</div><div class="t">文档</div><div class="d">截图、聊天记录、表格</div></div>
+    <div class="tile"><div class="n">07</div><div class="t">活动</div><div class="d">聚会、婚礼、演出</div></div>
+    <div class="tile"><div class="n">08</div><div class="t">物品</div><div class="d">商品、静物</div></div>
+  </div>
+  <div class="note">看的是照片内容，不是文件名。实在分不清的，进“其他”，不会乱塞。</div>
+  <div class="spacer"></div>
+  <div class="footer"><span>小红书图文 · <b>03 / 08</b></span><span>按内容自动归类</span></div>
+</section>
+
+<!-- 04 去重 -->
+<section class="card">
+  <div class="kicker"><span class="dot"></span>功能特点 · 02</div>
+  <h2>重复照片，<br><span class="accent">顺手挑出来</span></h2>
+  <div class="list">
+    <div class="row"><div class="mark">A</div><div><div class="rt">一模一样的</div><div class="rd">进「重复」，保留更清晰、更大的那张。</div></div></div>
+    <div class="row"><div class="mark">B</div><div><div class="rt">裁过 / 转过格式 / 改过名的</div><div class="rd">进「重复 / 相似」，单独放着给你复核。</div></div></div>
+    <div class="row"><div class="mark o">!</div><div><div class="rt">绝不悄悄替你删连拍</div><div class="rd">相似照片一律留着，由你决定。</div></div></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="footer"><span>小红书图文 · <b>04 / 08</b></span><span>双层查重 · 人工复核</span></div>
+</section>
+
+<!-- 05 时间与人物 -->
+<section class="card">
+  <div class="kicker"><span class="dot"></span>功能特点 · 03</div>
+  <h2>按时间、按人，<br><span class="accent">想怎么找就怎么找</span></h2>
+  <div class="list">
+    <div class="row"><div class="mark">1</div><div><div class="rt">按年月归档</div><div class="rd">优先用照片里记录的拍摄时间，没有就用文件时间。</div></div></div>
+    <div class="row"><div class="mark">2</div><div><div class="rt">按人分组（可选）</div><div class="rd">同一个人 3 张以上，自动开一个专属文件夹。</div></div></div>
+    <div class="row"><div class="mark">3</div><div><div class="rt">合影单独放</div><div class="rd">不把合照硬塞进某一个人的文件夹。</div></div></div>
+  </div>
+  <div class="note">不想按人分？一句话关掉，其他功能照常用。</div>
+  <div class="spacer"></div>
+  <div class="footer"><span>小红书图文 · <b>05 / 08</b></span><span>时间线 + 人物相册</span></div>
+</section>
+
+<!-- 06 隐私 -->
+<section class="card" id="p6">
+  <div class="kicker"><span class="dot"></span>我最在意的一点</div>
+  <h2>为什么敢让它<br><span class="teal">碰我的照片</span></h2>
+  <div class="list">
+    <div class="row"><div class="mark">✓</div><div><div class="rt">默认在本机认图</div><div class="rd">不经过网盘、网站、云端相册。</div></div></div>
+    <div class="row"><div class="mark">✓</div><div><div class="rt">只给一张巴掌大的模糊小图</div><div class="rd">不带文件名、不带路径、不带定位信息。</div></div></div>
+    <div class="row"><div class="mark">✓</div><div><div class="rt">说一句「关掉识别」就能彻底不用 AI</div><div class="rd">所有记录只留在这台电脑，缓存随时能删。</div></div></div>
+    <div class="row"><div class="mark o">i</div><div><div class="rt">只有图片会被整理</div><div class="rd">视频、文档、其他文件碰都不碰。</div></div></div>
+  </div>
+  <div class="note">如果你主动说“用当前这个 AI 来认”，那张小图会发给 AI 服务商；介意就不这么说。</div>
+  <div class="spacer"></div>
+  <div class="footer"><span>小红书图文 · <b>06 / 08</b></span><span>隐私优先</span></div>
+</section>
+
+<!-- 07 用法 -->
+<section class="card" id="p7">
+  <div class="kicker"><span class="dot"></span>怎么用 · 会说话就会用</div>
+  <h2>预览 → 确认 → 撤回</h2>
+  <div class="steps">
+    <div class="step"><div class="num"></div><div><div class="st">装一次</div><div class="sd">把插件交给你的 AI 助手，说“帮我装这个插件”。之后不用再管。</div></div></div>
+    <div class="step"><div class="num"></div><div><div class="st">先预览</div><div class="sd">“先预览一下 D:\照片\2024旅行，别动文件”</div></div></div>
+    <div class="step"><div class="num"></div><div><div class="st">看一眼，满意就整理</div><div class="sd">“就这样整理”</div></div></div>
+    <div class="step"><div class="num"></div><div><div class="st">后悔了？一句话撤回</div><div class="sd">“撤回上一次整理”</div></div></div>
+  </div>
+  <div class="quote">还可以说：按年月整理 / 复制一份别动原件 / 先试前 50 张 / 按人分组 / 关掉识别</div>
+  <div class="spacer"></div>
+  <div class="footer"><span>小红书图文 · <b>07 / 08</b></span><span>上手说明</span></div>
+</section>
+
+<!-- 08 结尾 -->
+<section class="card" id="p8">
+  <div class="coverbar"></div>
+  <div class="kicker"><span class="dot"></span>写在最后</div>
+  <div class="big">照片是我的，<br>整理也该在<br><span class="accent">我电脑上</span><br>完成。</div>
+  <div class="folder">照片文件夹/<br>├─ 人物/  风景/  美食/  动物/<br>├─ 建筑/  文档/  活动/  物品/  其他/<br>├─ 重复/  重复/相似/<br>└─ _整理记录/  ← 撤回用的小本本</div>
+  <div class="note" style="font-size:30px">你最想先整理哪一堆照片？<br>手机相册 / 旅行照片 / 娃的成长照 / 爸妈的老照片 —— 评论区聊聊。</div>
+  <div class="spacer"></div>
+  <div class="footer"><span>小红书图文 · <b>08 / 08</b></span><span>DSH 照片整理插件</span></div>
+</section>
+
+<script>if(location.hash){const el=document.querySelector(location.hash);if(el)setTimeout(function(){el.scrollIntoView()},60)}</script>
+</body>
+</html>

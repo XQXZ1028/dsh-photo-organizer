@@ -1,5 +1,7 @@
 # dsh-photo-organizer
 
+<img src="assets/icon-180.png" width="88" align="right" alt="dsh-photo-organizer 图标">
+
 [English](README.md) · **简体中文**
 
 在对话框里把照片目录丢过来，插件就地开工：本地 VLM 认内容 → 归类 → 搬进子文件夹。

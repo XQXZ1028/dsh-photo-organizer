@@ -1,5 +1,7 @@
 # dsh-photo-organizer
 
+<img src="assets/icon-180.png" width="88" align="right" alt="dsh-photo-organizer icon">
+
 **English** · [简体中文](README.zh-CN.md)
 
 Give a photo folder to the chat and let the plugin do the work: a local VLM reads each

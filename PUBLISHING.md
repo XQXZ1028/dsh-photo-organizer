@@ -70,15 +70,27 @@ PR 正文：
 
 另外两件小事：仓库 About → Topics 填 `dsh-plugin`；`.gitignore` 之前用网页上传时漏掉了，本次提交补上。
 
-## D. 以后要是还想发 npm（可跳过）
+## D. npm：为什么它决定「能不能被搜到」
 
-1. 先把 registry 换回来——本机现在是 `registry.npmmirror.com`，那是**只读镜像**，发不上去也注册不了：
+**2026-12-09 实测 `dshmarket.com/index.json`（GUI 市场真正读的那份，7918 条）：**
+
+- `source.type` 分布 = **`npm: 7918`**，没有第二种来源；每条恰好 1 个 version，`name` 就是 npm 包名
+- 全部 7918 条都带 `metadata.category`（来自列表 yaml），说明 feed 是「**已收录 ∩ 已发 npm**」
+- 搜索 `dsh-photo-organizer` → **不存在**
+
+所以：**只上列表 ≠ 出现在 DSH 内市场搜索里**。列表给的是网站详情页与 README 行；GUI 的搜索框只认 npm 包。tarball 在这套格式里没有位置。
+
+想被搜到就发一次 npm（名字 `dsh-photo-organizer` 在 npmjs 上**仍是 404，未被占用**）：
+
+1. 备好的入口是仓库根的 `publish.ps1` + `.npmrc`（registry 已锁定 `registry.npmjs.org`，只对本仓库生效，不动全局配置）：
    ```powershell
-   npm config set registry https://registry.npmjs.org/
+   $env:NPM_TOKEN = 'npm_...'      # Automation token，不是 Classic
+   pwsh ./publish.ps1 -DryRun      # 先看会发哪 21 个文件
+   pwsh ./publish.ps1              # 真发
    ```
-2. 注册被拦（"检测到网络环境不对"）是 npm 对机房 IP / 代理 IP 的风控，不是你的问题：关掉代理、用手机热点注册，或换个住宅宽带；注册成功后再 `npm publish` 就不受这些限制。
-3. 发完别信 `+ dsh-photo-organizer@1.0.0` 那行，验 `dist-tags.latest` 与 `dist.tarball` 真能下载；国内镜像若是 `0.0.0-stage` 占位，`curl -X PUT https://registry.npmmirror.com/dsh-photo-organizer/sync`。
-4. 条目里**不用**加 npm 字段，registry 映射自动采集；手写 `npm:` 会被校验拒绝。唯一要求是已发布包的 `repository` 指回本仓库（已经是了）。
+2. 注册被拦（"检测到网络环境不对"）是 npm 对机房 IP / 代理 IP 的风控：关代理、用手机热点注册。
+3. 首次发布自动占用包名；`publishConfig.access = public` 已写好，不会误发成私有。
+4. 发布后最多 24 小时（nightly cron `02:23 UTC` 全量 probe）出现在 `index.json`；条目里**不用**手写 npm 字段，registry 映射自动采集。
 
 ## 收录规则里会被核对的点（已按此写过）
 

@@ -1,5 +1,8 @@
 # 发布清单 / Publishing checklist
 
+> **当前状态（2026-12-09）**：已提 PR [awesome-dsh-plugin#21961](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/21961)，
+> `Submission gate` 与 `check` 两项 CI 全绿（`mergeable_state: clean`），等维护者评审合并。
+
 仓库：`https://github.com/XQXZ1028/dsh-photo-organizer`　包名：`dsh-photo-organizer@1.0.0`
 
 **npm 不是必需的。** 收录与安装都不依赖 npm：不发 npm 只少一个下载量数字。当前走 **GitHub Release 预构建 tarball** 路线，用户装的是成品包，不需要构建授权、不需要 npm 账号。
